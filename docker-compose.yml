@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  trading-agent:
+    build: .
+    container_name: chain-quantilizer
+    environment:
+      - USE_FORK=true
+      - LOCAL_RPC_URL=http://foundry:8545
+      - OLLAMA_URL=http://ollama:11434
+    env_file:
+      - .env
+    volumes:
+      - ./off-chain/data:/app/off-chain/data
+      - ./off-chain/models:/app/off-chain/models
+      - ./logs:/app/logs
+      - ./.env:/app/.env
+    depends_on:
+      - foundry
+      - ollama
+    networks:
+      - trading-network
+    command: python run.py stateful --observe-cycles 5
+
+  foundry:
+    image: ghcr.io/foundry-rs/foundry:latest
+    container_name: foundry-anvil
+    ports:
+      - "8545:8545"
+    command: ["anvil", "--fork-url", "${BASE_RPC_URL}", "--chain-id", "8453", "--host", "0.0.0.0"]
+    networks:
+      - trading-network
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-server
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - trading-network
+
+volumes:
+  ollama-data:
+
+networks:
+  trading-network:
+    driver: bridge

@@ -27,6 +27,7 @@ import concurrent.futures
 
 root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, root_dir)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Import the Uniswap V4 Swapper
 from uniswap_v4_swapper import UniswapV4Swapper

@@ -1,4 +1,125 @@
-# Web3 AI trading agent—hands-on walkthrough
+# Chain Quantilizer - Web3 AI Trading Agent
+
+基于 LLM Agent 的跨链量化交易系统，支持 Solana 与 Base 链上的自动化交易。系统通过实时链上数据采集、GAN 合成数据生成、LoRA 微调与强化学习优化，实现智能化的交易策略生成与执行。
+
+⚠️ **重要提示**: 本项目用于学习和研究目的，使用真实资金交易前请充分测试。
+
+## 快速开始
+
+### 1. 环境配置
+
+```bash
+# 克隆项目
+git clone <repository-url>
+cd chain_quantilizer
+
+# 运行安装脚本
+chmod +x scripts/setup.sh
+./scripts/setup.sh
+
+# 或使用 Make
+make install
+make setup
+```
+
+### 2. 配置文件
+
+复制环境变量模板并填写你的配置：
+
+```bash
+cp .env.example .env
+# 编辑 .env 文件，填入你的 API 密钥和私钥
+```
+
+必需配置项：
+- `PRIVATE_KEY`: 你的钱包私钥（仅用于测试网或 Fork 环境）
+- `BASE_RPC_URLS`: Base 链 RPC 节点地址
+- `OPENROUTER_API_KEY`: OpenRouter API 密钥（可选，用于云端模型）
+
+### 3. 快速运行
+
+#### 使用主入口脚本
+
+```bash
+# 运行无状态交易 Agent
+python run.py stateless --iterations 10
+
+# 运行有状态交易 Agent（推荐）
+python run.py stateful --observe-cycles 5 --iterations 10
+
+# 数据采集与处理
+python run.py collect-data
+python run.py process-data
+
+# GAN 训练与数据生成
+python run.py train-gan --quick-test
+python run.py generate-data --num-sequences 1000
+
+# 强化学习训练
+python run.py train-rl --timesteps 100000
+```
+
+#### 使用 Make
+
+```bash
+# 启动 Foundry Fork 测试环境
+make run-fork
+
+# 运行交易 Agent
+make run-stateful
+
+# 完整数据管道
+make collect-data
+make process-data
+make train-gan
+make generate-data
+```
+
+#### 使用 Docker
+
+```bash
+# 启动完整环境（包含 Foundry 和 Ollama）
+docker-compose up -d
+
+# 仅启动交易 Agent
+docker-compose run trading-agent python run.py stateful --observe-cycles 5
+```
+
+### 4. 系统架构
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    数据采集层                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │
+│  │ 链上数据抓取 │  │ 价格数据获取 │  │ 交易事件监听 │          │
+│  └─────────────┘  └─────────────┘  └─────────────┘          │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    数据处理层                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │
+│  │ 特征工程    │  │ GAN数据生成 │  │ 数据验证    │          │
+│  └─────────────┘  └─────────────┘  └─────────────┘          │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    模型训练层                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │
+│  │ Teacher蒸馏 │  │ LoRA微调    │  │ RL强化学习  │          │
+│  └─────────────┘  └─────────────┘  └─────────────┘          │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    交易执行层                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │
+│  │ 市场分析    │  │ LLM决策     │  │ 链上执行    │          │
+│  └─────────────┘  └─────────────┘  └─────────────┘          │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 项目简介
 
 The chapters in this README follow the YouTube video walkthrough: [Build an Autonomous Web3 AI Trading Agent](https://youtu.be/2wQn_nvAQp8).
 

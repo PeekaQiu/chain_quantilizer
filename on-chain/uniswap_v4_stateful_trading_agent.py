@@ -22,6 +22,7 @@ import traceback
 
 root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, root_dir)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Add the MLX-LM path to Python path
 mlx_lm_path = os.path.join(root_dir, 'off-chain', 'rl_trading', 'mlx-lm')
